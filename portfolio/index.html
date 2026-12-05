@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Портфолио | Веб-разработчик</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="hero">
+        <h1>Привет! Я веб-разработчик</h1>
+        <p>Создаю быстрые, современные и адаптивные сайты под ключ</p>
+        <a href="#projects" class="btn">Смотреть мои работы</a>
+    </header>
+
+    <section class="skills">
+        <h2>Мои навыки</h2>
+        <div class="skills-list">
+            <span class="badge">HTML5</span>
+            <span class="badge">CSS3 (Flexbox / Адаптивность)</span>
+            <span class="badge">JavaScript (API / LocalStorage)</span>
+            <span class="badge">GitHub Pages</span>
+        </div>
+    </section>
+
+    <section class="api-widget">
+        <h2>Живой курс валют (API)</h2>
+        <div class="currency-box">
+            <p id="usd-rate">Загрузка курса USD...</p>
+            <p id="eur-rate">Загрузка курса EUR...</p>
+        </div>
+    </section>
+
+    <section id="projects" class="projects">
+        <h2>Мои проекты</h2>
+        <div class="card">
+            <h3>Хакерский Терминал (Cyber-PMR)</h3>
+            <p>Интерактивная консоль на JavaScript с анимацией Canvas, звуковыми эффектами и адаптивным дизайном.</p>
+            <a href="https://github.io" target="_blank" class="card-link">Открыть живой сайт →</a>
+        </div>
+    </section>
+
+    <footer class="contact">
+        <h2>Готовы обсудить ваш проект?</h2>
+        <p>Оставьте заявку, и я свяжусь с вами в ближайшее время</p>
+        
+        <form id="orderForm" class="order-form">
+            <input type="text" id="clientName" placeholder="Ваше имя" required>
+            <input type="text" id="clientContact" placeholder="Ваш Telegram или телефон" required>
+            <button type="submit" class="btn">Отправить заявку</button>
+        </form>
+        <p id="formStatus" class="form-status"></p>
+
+        <div class="saved-orders">
+            <h3>Сохранённые заявки (в памяти браузера):</h3>
+            <ul id="ordersList"></ul>
+        </div>
+    </footer>
+
+    <script>
+        fetch('https://er-api.com')
+            .then(response => response.json())
+            .then(data => {
+                const mdl = data.rates.MDL.toFixed(2);
+                const eur = (data.rates.MDL / data.rates.EUR).toFixed(2);
+                document.getElementById('usd-rate').innerText = `🇺🇸 1 USD = ${mdl} MDL`;
+                document.getElementById('eur-rate').innerText = `🇪🇺 1 EUR = ${eur} MDL`;
+            })
+            .catch(() => {
+                document.getElementById('usd-rate').innerText = 'Ошибка загрузки курса';
+            });
+
+        const ordersList = document.getElementById('ordersList');
+        let savedOrders = JSON.parse(localStorage.getItem('myOrders')) || [];
+
+        function renderOrders() {
+            ordersList.innerHTML = '';
+            savedOrders.forEach(order => {
+                const li = document.createElement('li');
+                li.innerText = `👤 ${order.name} — 📱 ${order.contact}`;
+                ordersList.appendChild(li);
+            });
+        }
+        renderOrders();
+
+        document.getElementById('orderForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('clientName').value.trim();
+            const contact = document.getElementById('clientContact').value.trim();
+            const status = document.getElementById('formStatus');
+
+            savedOrders.push({ name: name, contact: contact });
+            localStorage.setItem('myOrders', JSON.stringify(savedOrders));
+            renderOrders();
+
+            status.innerText = `✅ Спасибо, ${name}! Заявка сохранена в базу.`;
+            this.reset();
+        });
+    </script>
+
+</body>
+</html>
